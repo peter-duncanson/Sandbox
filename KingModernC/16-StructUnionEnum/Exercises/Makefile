@@ -1,5 +1,5 @@
-TARGET = exercises.elf
-SRC = main.c exercises.c
+TARGET = bigint.elf
+SRC = main.c bigint.c util.c
 BUILD_DIR = build
 OBJ = $(addprefix $(BUILD_DIR)/, $(SRC:.c=.o))
 CC = gcc

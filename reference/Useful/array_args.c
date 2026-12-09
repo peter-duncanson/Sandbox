@@ -9,6 +9,9 @@ void change_array(int arr[], int size)
     // int *arr
 }
 
+
+
+
 // pointer itself passed by value
 void move_pointer(int *p)
 {
