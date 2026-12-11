@@ -47,9 +47,9 @@ char *string_str(const struct string *self)
     return self->data;
 }
 
-void string_append(struct string *self, char c)
-{
-    if (self->alloc == self->length - 1) {
-        self.data 
-    }
-}
+// void string_append(struct string *self, char c)
+// {
+//     if (self->alloc == self->length - 1) {
+//         self.data 
+//     }
+// }
