@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <assert.h>
 
 typedef struct node {
     size_t value;
@@ -20,10 +21,11 @@ typedef struct {
 static inline Queue *queue_create(void)
 {
     Queue *q = (Queue *)malloc(sizeof(Queue));
-    if (q == NULL) {
-        perror("Failed to allocate memory in queue_create().");
-        exit(EXIT_FAILURE);
-    }
+    // if (q == NULL) {
+    //     perror("Failed to allocate memory in queue_create().");
+    //     exit(EXIT_FAILURE);
+    // }
+    assert(q != NULL);
 
     q->head = NULL;
     q->tail = NULL;
