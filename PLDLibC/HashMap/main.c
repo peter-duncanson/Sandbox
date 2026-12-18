@@ -1,20 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
-#define NUM_BUCKET
-
-typedef struct map_entry {
-    char *key;
-    ssize_t value;
-    struct map_entry *__prev;
-    struct map_entry *__next;
-} MapEntry;
-
-typedef struct list_map {
-    struct map_entry *__head;
-    struct map_entry *__tail;
-} ListMap;
+#define NUM_BUCKET 8
 
 typedef struct hash_map_entry {
     char *key;
@@ -28,12 +17,16 @@ typedef struct hash_map {
     ssize_t __count;
     struct hash_map_entry *__heads[NUM_BUCKET];
     struct hash_map_entry *__tails[NUM_BUCKET];
+
+    bool (*get)(struct hash_map *self, char *key, ssize_t *retr_val);
+    void (*add)(struct hash_map *self, char *key, ssize_t value);
+    void (*print)(struct hash_map *self);
 } HashMap;
 
 static ssize_t get_bucket(char *str, ssize_t buckets)
 {
     size_t hash = 123456;
-    printf("\nHashing %s\n", str);
+    // printf("\nHashing %s\n", str);
 
     if (str == NULL) {
         return 0;
@@ -41,7 +34,7 @@ static ssize_t get_bucket(char *str, ssize_t buckets)
 
     for ( ; *str; str++) {
         hash = (hash << 3) ^ *str;
-        printf("%c 0x%08lx %zu\n", *str, hash, hash % buckets);
+        // printf("%c 0x%08lx %zu\n", *str, hash, hash % buckets);
     }
 
     return hash % buckets;
@@ -55,7 +48,7 @@ static struct hash_map_entry *__hash_map_find(struct hash_map *self, char *key, 
     }
 
     struct hash_map_entry *curr;
-    for (curr = self->__heads[bucket]; curr != NULL; curr = curr->next) {
+    for (curr = self->__heads[bucket]; curr != NULL; curr = curr->__next) {
         if (strcmp(key, curr->key) == 0) {
             return curr;
         }
@@ -63,14 +56,25 @@ static struct hash_map_entry *__hash_map_find(struct hash_map *self, char *key, 
     return NULL;
 }
 
-static ssize_t __hash_map_get(struct hash_map *self, char *key, ssize_t default)
+// static ssize_t __hash_map_get(struct hash_map *self, char *key, ssize_t def)
+// {
+//     ssize_t bucket = get_bucket(key, self->__buckets);
+//     struct hash_map_entry *retr = __hash_map_find(self, key, bucket);
+//     if (retr == NULL) {
+//         return def;
+//     }
+//     return retr->value;
+// }
+
+static bool __hash_map_get(struct hash_map *self, char *key, ssize_t *retr_val)
 {
     ssize_t bucket = get_bucket(key, self->__buckets);
     struct hash_map_entry *retr = __hash_map_find(self, key, bucket);
     if (retr == NULL) {
-        return default;
+        return false;
     }
-    return retr->value;
+    *retr_val = retr->value;
+    return true;
 }
 
 static void __hash_map_put(struct hash_map *self, char *key, ssize_t value)
@@ -88,7 +92,7 @@ static void __hash_map_put(struct hash_map *self, char *key, ssize_t value)
         return;
     }
     // not found, time to insert
-    new = (struct hash_map_entry *)malloc(sizeof(*new));
+    new = malloc(sizeof(*new));
     if (new == NULL) {
         perror("Failed to allocate memory in __hash_map_put");
         return;
@@ -99,11 +103,15 @@ static void __hash_map_put(struct hash_map *self, char *key, ssize_t value)
         self->__heads[bucket] = new;
     }
     if (self->__tails[bucket] != NULL) {
-        self->__tail[bucket]->__next = new;
+        self->__tails[bucket]->__next = new;
     }
     new->__prev = self->__tails[bucket];
     self->__tails[bucket] = new;
 
+    new->key = key;
+    new->value = value;
+    
+    self->__count += 1;
 }
 
 static void __hash_map_print(struct hash_map *self)
@@ -114,14 +122,18 @@ static void __hash_map_print(struct hash_map *self)
             self, self->__count, self->__buckets);
     for (ssize_t i = 0; i < self->__buckets; i++) {
         for (curr = self->__heads[i]; curr != NULL; curr = curr->__next) {
-            printf(" %s=%d [%d]\n", curr->key, curr->value, i);
+            printf(" %s=%ld [%ld]\n", curr->key, curr->value, i);
         }
     }
 }
 
-struct hash_map *HashMap_new(void)
+struct hash_map *hash_map_new(void)
 {
-    struct hash_map *p = (struct hash_map *)malloc(sizeof(*p));
+    struct hash_map *p = malloc(sizeof(*p));
+    if (p == NULL) {
+        perror("Failed to create new hash map.");
+        return NULL;
+    }
 
     p->__buckets = NUM_BUCKET;
     for (ssize_t i = 0; i < p->__buckets; i++) {
@@ -130,16 +142,30 @@ struct hash_map *HashMap_new(void)
     }
 
     p->__count = 0;
+
+    p->get = __hash_map_get;
+    p->add = __hash_map_put;
+    p->print = __hash_map_print;
+    
+    return p;
 }
 
 
 
 int main(void)
 {
-    ssize_t h;
-    h = get_bucket("Hi", 8);
-    h = get_bucket("Hello", 8);
-    h = get_bucket("World", 8);
+    HashMap *h = hash_map_new();
+
+    h->add(h, "A", 1);
+    h->print(h);
+    h->add(h, "A", 2);
+    h->print(h);
+
+    ssize_t x = h->get(h, "A", &x);
+    // ssize_t x = h->get(h, "A", -1);
+    // ssize_t k = h->get(h, "B", -1);
+    
+    printf("%ld\n%ld\n", x, x);
 
     return EXIT_SUCCESS;
 }
