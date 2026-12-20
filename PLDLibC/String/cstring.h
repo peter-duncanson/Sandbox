@@ -9,13 +9,13 @@ typedef struct cstring {
     size_t length;
     size_t alloc;      // the length of the data
     char *data;
-} string;
+} String;
 
 /*
 Constructor - allocate memory for a `string`.
 Returns a pointer to a `string` object or `NULL` if failure.
 */
-static struct cstring *string_new(void)
+static String *string_new(void)
 {
     struct cstring *p = malloc(sizeof(*p));
     if (p == NULL) {
@@ -34,19 +34,19 @@ static struct cstring *string_new(void)
 /*
 Destructor - free a `string` object.
 */
-static void string_free(const struct cstring *self)
+static void string_free(String *str)
 {
-    free((void *)self->data);
-    free((void *)self);
+    free((void *)str->data);
+    free((void *)str);
 }
 
 /*
 Print data and metadata for `string` object.
 */
-static void string_dump(const struct cstring *self)
+static void string_dump(const String *str)
 {
     printf("length = %zu\nalloc = %zu\ndata = %s\n",
-            self->length, self->alloc, self->data);
+            str->length, str->alloc, str->data);
 }
 
 static size_t string_len(const struct cstring *self)
@@ -86,7 +86,6 @@ static void string_appends(struct cstring *self, char *s)
         string_append(self, *p++);
     }
 }
-
 
 static void string_from(struct cstring *self, char *s)
 {
