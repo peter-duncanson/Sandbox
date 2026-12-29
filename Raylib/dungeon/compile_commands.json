@@ -1,0 +1,77 @@
+[
+  {
+    "file": "main.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-Wall",
+      "-Wextra",
+      "-Iinc",
+      "-c",
+      "main.c",
+      "-o",
+      "build/main.o"
+    ],
+    "directory": "/home/pld/Projects/Sandbox/Raylib/dungeon",
+    "output": "build/main.o"
+  },
+  {
+    "file": "src/enemy.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-Wall",
+      "-Wextra",
+      "-Iinc",
+      "-c",
+      "src/enemy.c",
+      "-o",
+      "build/src/enemy.o"
+    ],
+    "directory": "/home/pld/Projects/Sandbox/Raylib/dungeon",
+    "output": "build/src/enemy.o"
+  },
+  {
+    "file": "src/items.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-Wall",
+      "-Wextra",
+      "-Iinc",
+      "-c",
+      "src/items.c",
+      "-o",
+      "build/src/items.o"
+    ],
+    "directory": "/home/pld/Projects/Sandbox/Raylib/dungeon",
+    "output": "build/src/items.o"
+  },
+  {
+    "file": "src/physics.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-Wall",
+      "-Wextra",
+      "-Iinc",
+      "-c",
+      "src/physics.c",
+      "-o",
+      "build/src/physics.o"
+    ],
+    "directory": "/home/pld/Projects/Sandbox/Raylib/dungeon",
+    "output": "build/src/physics.o"
+  },
+  {
+    "file": "src/player.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-Wall",
+      "-Wextra",
+      "-Iinc",
+      "-c",
+      "src/player.c",
+      "-o",
+      "build/src/player.o"
+    ],
+    "directory": "/home/pld/Projects/Sandbox/Raylib/dungeon",
+    "output": "build/src/player.o"
+  }
+]
